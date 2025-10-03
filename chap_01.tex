@@ -1,0 +1,228 @@
+\chapter{Project Framework}
+\setlength{\parskip}{0pt} % Vertical spacing between paragraphs
+\renewcommand{\arraystretch}{1} % Line spacing
+\setlength{\tabcolsep}{12pt} % Column spacing
+\setlength{\parindent}{0pt} 
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+In this first chapter, we introduce the host company, analyze the existing system, define the problem statement, and present the proposed solution. We then discuss the methodology adopted, comparing agile and traditional approaches, and explain why Scrum was chosen to structure the project into sprints and releases.
+
+\section{Presentation of the Hosting Organization}
+This section introduces the company that hosted our project, describes its range of services, and highlights the context of our work.
+
+\subsection{Playsoft}
+Playsoft is an international company with offices in Tunis and abroad, positioned at the intersection of information systems, consulting, and financial technology. The company sponsored this project with the objective of modernizing accounting operations by integrating artificial intelligence into document processing and financial analysis.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.2\columnwidth]{img/playsoft.jpeg}}
+\caption{Playsoft}
+\label{fig:logo_imp}
+\end{figure}
+
+\subsection{Services}
+Playsoft provides a variety of services, including:
+
+\begin{itemize}[label=\textbullet]
+  \item \textbf{Strategic and Operational Support:}  
+  Advises organizations on designing and implementing digital and data-driven strategies. Ensures governance, compliance, and communication strategies adapted to client needs.
+
+  \item \textbf{IT Services:}  
+  Designs and develops customized solutions such as web and mobile applications. Implements interoperability and security standards to guarantee smooth communication and data protection.
+
+  \item \textbf{Data Processing:}  
+  Builds secure and flexible infrastructures for centralized data processing. Provides advanced tools for integration, cleaning, and semantic analysis.
+\end{itemize}
+
+\section{Study of the Existing System}
+\paragraph{}
+Currently, accounting documents (invoices, receipts, purchase orders, bank statements, quotes) are often processed manually. This method is time-consuming, error-prone, and costly, leading to delayed decision-making and reduced efficiency.
+
+\paragraph{}
+The absence of an integrated AI-powered platform creates several challenges:
+
+\begin{itemize}[label=\textbullet]
+  \item \textbf{Time-consuming manual processing:} Staff must enter and verify data manually.
+  \item \textbf{Data inaccuracy:} Human errors affect financial reporting.
+  \item \textbf{Slow reporting:} Management decisions are delayed by late processing.
+  \item \textbf{Limited traceability:} Tracking document status and history is inefficient.
+\end{itemize}
+
+\subsection{Existing Solutions}
+In many companies, the management of accounting documents—such as invoices, receipts, purchase orders, bank statements, and quotations—is still largely carried out manually. This process involves manual data entry by staff, often using standard office or accounting software, without real automation.
+Some businesses have adopted digital tools to scan their documents, particularly optical character recognition (OCR) software, which helps convert paper documents into digital data. However, these solutions are often limited to basic image capture or text extraction, without fully automating document classification, validation, or data extraction.
+Several advanced technologies are available on the market to automate these tasks, including:
+
+
+\subsubsection{ABBYY FlexiCapture}
+ABBYY FlexiCapture is a mature enterprise solution for OCR and document classification. It offers high accuracy for structured and semi-structured documents and integrates with multiple ERP systems.  
+
+\textbf{Strengths:}  
+\begin{itemize}[label=\textbullet]
+  \item Industry-proven OCR engine with strong multilingual support.  
+  \item Advanced classification features using machine learning.  
+  \item Integration with large enterprise systems (e.g., SAP, Oracle).  
+\end{itemize}
+
+\textbf{Limitations:}  
+\begin{itemize}[label=\textbullet]
+  \item Very high licensing costs, unsuitable for SMEs.  
+  \item Complex deployment requiring specialized expertise.  
+  \item Heavy system requirements, not optimized for lightweight deployments.  
+\end{itemize}
+
+\subsubsection{Rossum Elis}
+Rossum Elis is an AI-powered cloud platform for invoice data extraction. It is template-free, meaning it adapts automatically to new document layouts without requiring predefined rules.  
+
+\textbf{Strengths:}  
+\begin{itemize}[label=\textbullet]
+  \item Adaptive AI capable of handling diverse invoice formats.  
+  \item Easy cloud-based integration through REST APIs.  
+  \item Strong focus on reducing manual validation effort.  
+\end{itemize}
+
+\textbf{Limitations:}  
+\begin{itemize}[label=\textbullet]
+  \item Subscription-based model with high operational costs.  
+  \item Primarily cloud-only, limited support for on-premise deployment.  
+  \item Designed mainly for invoices, less flexible for other document types.  
+\end{itemize}
+
+\subsubsection{Nanonets Invoice OCR}
+Nanonets provides an API-based service for invoice digitization and data extraction. It supports multiple document formats and can be integrated with third-party applications.  
+
+\textbf{Strengths:}  
+\begin{itemize}[label=\textbullet]
+  \item Easy-to-use API integration for developers.  
+  \item Supports multiple formats (PDF, PNG, JPG, TIFF).  
+  \item Offers pre-trained models for common use cases.  
+\end{itemize}
+
+\textbf{Limitations:}  
+\begin{itemize}[label=\textbullet]
+  \item Usage-based pricing model can become expensive with scale.  
+  \item Limited customization for local or domain-specific documents.  
+  \item Requires stable internet connection, no offline functionality.  
+\end{itemize}
+
+\subsubsection{Comparative Analysis}
+Table~\ref{tab:existing_solutions} summarizes the strengths and limitations of these solutions.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Existing Solutions}
+\label{tab:existing_solutions}
+\begin{tabular}{|p{3cm}|p{5cm}|p{5cm}|}
+\hline
+\textbf{Solution} & \textbf{Strengths} & \textbf{Limitations} \\ \hline
+ABBYY FlexiCapture & High OCR accuracy, multilingual support, ERP integration & Expensive, complex to deploy, heavy infrastructure \\ \hline
+Rossum Elis & Template-free extraction, adaptive AI, easy API integration & Costly, cloud-only, limited to invoice domain \\ \hline
+Nanonets Invoice OCR & Developer-friendly API, supports multiple formats, pre-trained models & Usage-based pricing, limited customization, requires internet \\ \hline
+\end{tabular}
+\end{table}
+
+\paragraph{}
+These solutions highlight the trade-off between functionality and accessibility. While powerful, they remain financially and technically inaccessible for small to medium enterprises in Tunisia, which justifies the development of our customized intelligent platform.
+
+\section{Project Framework}
+The general framework of the project is divided into two parts: the problem statement and the proposed solution.
+
+\subsection{Problem Statement}
+Currently, many companies still process their accounting documents manually. This method is particularly time-consuming, as staff are required to enter and verify each piece of data by hand, which consumes a significant amount of time and resources.
+Manual processing is also a frequent source of human error, which can compromise the reliability of financial reports and lead to serious consequences, such as mistakes in tax filings or poor strategic decisions.
+Furthermore, manual workflows slow down the generation of financial reports, delaying decision-making and limiting the organization’s ability to respond quickly to market changes.
+Finally, document traceability is weak, making it difficult to monitor their status and modification history, which complicates audits and internal controls.
+The absence of an integrated, AI-powered solution prevents companies from achieving faster, more accurate, and more transparent management of their accounting documents. Therefore, it is essential to develop an automated, reliable, and locally adapted solution to improve efficiency and support better financial decision-making.
+
+
+\subsection{Proposed Solution}
+In the absence of a dedicated digital solution in Tunisia for automating accounting document management, we propose the design of an intelligent and accessible web platform. This initiative aims to simplify, automate, and optimize the handling of accounting documents, ensuring real-time classification, extraction, and financial reporting.  
+
+\begin{itemize}[label=\textbullet]
+  \item \textbf{Intelligent Web Platform:}  
+  This platform provides users with an ergonomic and centralized interface to manage all accounting documents. Users can upload invoices, receipts, purchase orders, and bank statements in various formats. The system automatically classifies documents, extracts key information, and generates financial reports (balance sheets).  
+  Key functionalities include:
+  \begin{itemize}[label=--]
+    \item Secure document storage and management.
+    \item Advanced search capabilities, including filtering and semantic search.
+    \item Automated document classification and data extraction.
+    \item Generation of interactive dashboards and financial summaries.
+    \item User and role management for access control and workflow supervision.
+  \end{itemize}
+\end{itemize}
+
+\paragraph{}
+This platform provides a concrete and efficient response to accounting challenges by acting simultaneously on multiple levels:
+
+\begin{itemize}[label=\textbullet]
+  \item \textbf{Efficiency:} Reduces the time and errors associated with manual processing.
+  \item \textbf{Economic:} Optimizes resources and reduces operational costs.
+  \item \textbf{Operational:} Improves traceability, reporting speed, and decision-making accuracy.
+\end{itemize}
+
+\paragraph{}
+In summary, this project is not limited to a technological solution. It aligns with a broader goal of modernizing accounting processes, enhancing financial decision-making, and fostering a more automated, reliable, and transparent management of company finances.
+
+\section{Development Methodology}
+To select the most suitable methodology, we compared traditional and agile approaches.
+
+\subsection{Agile vs Traditional Approach}
+\paragraph{}
+Traditional methods (waterfall) follow a linear sequence (requirements, design, implementation, testing, delivery). They are efficient when requirements are fixed but lack flexibility.
+
+\paragraph{}
+Agile methods rely on short iterations to deliver and test features incrementally. They emphasize adaptability, client feedback, and rapid delivery.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.8\columnwidth]{img/agilevsclassique.png}}
+\caption{Agile vs Traditional Methodology}
+\label{fig:comparaison_agile_classique}
+\end{figure}
+
+\subsection{Scrum Method}
+We adopted Scrum to structure our development. Work was divided into sprints of 2–3 weeks, with sprint planning, daily stand-ups, reviews, and retrospectives.
+
+\paragraph{Scrum Roles}
+\begin{itemize}[label=\textbullet]
+  \item \textbf{Scrum Master:} Facilitates team communication and ensures Scrum principles are followed.
+  \item \textbf{Product Owner:} Defines the backlog and priorities to ensure the product meets user needs.
+  \item \textbf{Development Team:} Implements backlog items and ensures technical quality.
+\end{itemize}
+
+\paragraph{Key Concepts}
+\begin{itemize}[label=\textbullet]
+  \item \textbf{Sprint:} Iteration lasting 2–3 weeks with defined goals.
+  \item \textbf{Product Backlog:} List of user stories managed by the Product Owner.
+  \item \textbf{Release:} Deliverable version obtained after several sprints.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=1\columnwidth]{img/Scrum-process.JPG}}
+\caption{Scrum Process}
+\label{fig:methode-crisp-illustree}
+\end{figure}
+
+In our case, the project was carried out individually. Therefore, we adapted Scrum to our needs.  
+By analogy, the development team consists of Bachir Fahmi, the Scrum Master is Mohamed Amine Ben Rhouma, and the Product Owner is Bachir Fahmi.
+
+We applied the following best practices:
+\begin{itemize}[label=\textbullet]
+  \item Identification of features to develop after creating the product backlog.
+  \item Dividing the project into sprints.
+  \item Breaking down each sprint into a set of tasks.
+  \item Weekly meetings with our supervisor every Thursday to track progress.
+  \item Daily meetings where we try to answer the following three questions:
+    \begin{itemize}
+      \item What did we accomplish yesterday?
+      \item What will we work on today?
+      \item What obstacles did we encounter?
+    \end{itemize}
+\end{itemize}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+In this chapter, we introduced the host company, analyzed the existing system, defined the problem statement, and presented the proposed solution. We also compared agile and traditional methodologies and explained our adoption of Scrum.  
+The next chapter will focus on specifying the functional and non-functional requirements.

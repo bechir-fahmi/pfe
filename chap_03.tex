@@ -1,0 +1,804 @@
+\chapter{Release 1: AI Model \& Services}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+In this chapter, we will detail the different development phases corresponding to the sprints planned in our initial release: first, the sprint dedicated to data collection and preprocessing, then the one focused on OCR and baseline models, and finally, the sprint covering advanced AI models, including training, evaluation, and tuning.
+
+\subsection*{Global AI Pipeline Overview}
+Figure \ref{fig:global_ai_pipeline} illustrates the complete AI pipeline workflow, from raw document ingestion to financial report generation.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/global-ai-pipeline.png}}
+\caption{Global AI Pipeline Architecture}
+\label{fig:global_ai_pipeline}
+\end{figure}
+
+\subsection*{Detailed AI Pipeline Workflow}
+Figure \ref{fig:detailed_ai_workflow} presents the comprehensive AI pipeline workflow showing the progression from raw document ingestion through multiple processing stages to final financial report generation.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.98\columnwidth]{img/detailed-ai-workflow.png}}
+\caption{Detailed AI Pipeline Workflow: Raw Documents → Preprocessing → OCR → Classification → Field Extraction → Financial Analysis → Balance Sheet Generation}
+\label{fig:detailed_ai_workflow}
+\end{figure}
+
+The pipeline consists of six main stages:
+\begin{enumerate}
+\item \textbf{Document Ingestion:} Raw documents (PDF, images) uploaded through web interface or API
+\item \textbf{Preprocessing:} Image normalization, noise removal, quality validation, and language detection
+\item \textbf{OCR Processing:} Text extraction using Tesseract and EasyOCR with confidence scoring
+\item \textbf{Document Classification:} BERT-based multilingual classification into document types
+\item \textbf{Field Extraction:} LayoutLM-based structured data extraction (vendor, amount, date, etc.)
+\item \textbf{Financial Analysis:} Automated balance sheet generation with revenue/expense categorization
+\end{enumerate}
+
+\section{Sprint 1: Data Collection \& Preprocessing}
+In this section, we will describe the different steps that led to the completion of the first sprint.
+
+\subsection{Objectives of Sprint 1}
+The main objective of this first sprint is to build a robust and comprehensive dataset for the intelligent accounting management system. This involves aggregating accounting documents from various sources, annotating them with standardized labels, and implementing preprocessing pipelines to ensure data quality and consistency across multiple languages and document types.
+
+\subsection{Sprint 1 Backlog}
+Table \ref{tab:backlog_sprint1} presents the backlog for the first sprint.
+
+\begin{longtable}{|c|p{8cm}|c|c|}
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endfirsthead
+
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & As a data engineer, I want to collect accounting documents (invoices, receipts, quotes) from internal repositories to build the training dataset. & High & 3 \\
+  \hline
+  2 & As a data engineer, I want to aggregate partner-contributed documents to increase dataset diversity. & High & 2 \\
+  \hline
+  3 & As a data scientist, I want to annotate documents with document type labels for classification training. & High & 4 \\
+  \hline
+  4 & As a data scientist, I want to annotate critical accounting fields (vendor, amount, date) for information extraction. & High & 5 \\
+  \hline
+  5 & As a data engineer, I want to implement a preprocessing pipeline for image normalization and noise removal. & High & 3 \\
+  \hline
+  6 & As a data scientist, I want to tag documents by language (EN/FR/AR) for multilingual model support. & Medium & 2 \\
+  \hline
+  7 & As a quality assurance engineer, I want to establish data quality metrics and validation scripts. & Medium & 3 \\
+  \hline
+  8 & As a data engineer, I want to version the dataset for reproducibility and tracking. & Medium & 2 \\
+  \hline
+\end{longtable}
+
+\captionsetup{justification=centering}
+\captionof{table}{Sprint 1 Backlog}
+\label{tab:backlog_sprint1}
+
+\subsection{Functional Requirements Specification}
+In this section, we will present the system's functional requirements using a use case diagram illustrating the main scenario, followed by a detailed textual description of its flow.
+
+\subsubsection{Use Case Diagram}
+Figure \ref{fig:diagramme_uc_s1} presents the use case diagram for Sprint 1, dedicated to data collection and preprocessing.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.93\columnwidth]{img/DUC-sprint1-ai.png}}
+\caption{Use Case Diagram – Sprint 1}
+\label{fig:diagramme_uc_s1}
+\end{figure}
+
+\subsubsection{Textual Description of Use Cases}
+We will proceed with an analysis of the use cases by providing detailed textual descriptions. This step clarifies and enriches the use cases to ensure they cover all possible scenarios and meet project needs.
+
+Certain functionalities in our project require proper data validation to ensure quality and consistency.
+
+Table \ref{tab:preprocess_data} illustrates the textual description of the use case "Preprocess Document Data".
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{11cm}|}
+\hline
+\textbf{Use Case} & Preprocess Document Data \\
+\hline
+\textbf{Summary} & The data engineer preprocesses raw document images to prepare them for model training. \\
+\hline
+\textbf{Actor} & Data Engineer \\
+\hline
+\textbf{Pre-condition} & Raw documents have been collected and stored in the system. \\
+\hline
+\textbf{Post-condition} & Preprocessed documents are ready for annotation and model training. \\
+\hline
+\textbf{Main Scenario} &
+1. The data engineer accesses the preprocessing interface. \newline
+2. They select a batch of raw documents to process. \newline
+3. They configure preprocessing parameters (normalization, noise removal, resolution). \newline
+4. The engineer clicks the "Process" button. \newline
+5. The system applies preprocessing transformations to each document. \newline
+6. The system validates image quality metrics. \newline
+7. Preprocessed documents are saved to the processed dataset directory. \\
+\hline
+\textbf{Alternative Scenario} &
+\textbf{A: Poor Image Quality} \newline
+6.1 The system detects images below quality threshold. \newline
+6.2 A warning message is displayed listing problematic documents. \newline
+6.3 The engineer reviews and decides to reprocess or exclude them. \newline
+
+\vspace{0.2cm}
+\textbf{B: Processing Error} \newline
+5.1 The system encounters an error during preprocessing. \newline
+5.2 An error log is generated with details. \newline
+5.3 The engineer investigates and restarts processing after fixing the issue. \\
+\hline
+\end{tabular}
+\caption{Textual description of the use case "Preprocess Document Data"}
+\label{tab:preprocess_data}
+\end{table}
+
+\subsection{Design}
+This section is dedicated to presenting the UML diagrams associated with this sprint.
+
+\subsubsection{Class Diagram}
+Figure \ref{fig:dc_sprint1} illustrates the class diagram for the sprint titled Data Collection \& Preprocessing.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.6\columnwidth]{img/dc-sprint1-ai.png}}
+\caption{Class Diagram – Sprint 1}
+\label{fig:dc_sprint1}
+\end{figure}
+
+\subsubsection{Sequence Diagram: Preprocess Documents}
+Figure \ref{fig:diagramme_ds_preprocess_s1} illustrates the sequence diagram corresponding to the document preprocessing scenario.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/ds-preprocessing.png}}
+\caption{Sequence diagram for "Preprocess Documents" scenario}
+\label{fig:diagramme_ds_preprocess_s1}
+\end{figure}
+
+\subsection{Implementation}
+To better understand how our project works, we will present the different functionalities of the AI Model service for Sprint 1.
+
+Figure \ref{fig:data_collection_interface} displays the data collection and preprocessing interface, showing the pipeline for ingesting raw documents, applying transformations, and validating data quality before storage.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/data-collection-interface.png}}
+\caption{Data Collection \& Preprocessing Interface}
+\label{fig:data_collection_interface}
+\end{figure}
+
+Figure \ref{fig:dataset_statistics} presents the dataset statistics dashboard, showing the distribution of document types, language coverage, and annotation progress metrics.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/dataset-stats.png}}
+\caption{Dataset Statistics Dashboard}
+\label{fig:dataset_statistics}
+\end{figure}
+
+Figure \ref{fig:annotation_interface} illustrates the annotation interface where data scientists label documents with type classifications and mark critical accounting fields for extraction training.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/annotation-interface.png}}
+\caption{Document Annotation Interface}
+\label{fig:annotation_interface}
+\end{figure}
+
+\subsection{AI Evaluation and Lifecycle}
+This section presents the evaluation metrics and lifecycle management for the data preprocessing pipeline.
+
+\subsubsection{Data Quality Metrics}
+Table \ref{tab:data_quality_metrics_s1} presents the data quality evaluation results for Sprint 1.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{3cm}|p{3cm}|p{4cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Metric} & \textbf{Value} & \textbf{Target} & \textbf{Status} \\
+\hline
+Dataset Completeness & 94.2\% & >90\% & \textcolor{green}{Achieved} \\
+\hline
+Annotation Accuracy & 96.8\% & >95\% & \textcolor{green}{Achieved} \\
+\hline
+Image Quality Score & 87.5\% & >85\% & \textcolor{green}{Achieved} \\
+\hline
+Language Coverage & 100\% & 100\% & \textcolor{green}{Achieved} \\
+\hline
+Data Consistency & 92.1\% & >90\% & \textcolor{green}{Achieved} \\
+\hline
+\end{tabular}
+\caption{Data Quality Metrics - Sprint 1}
+\label{tab:data_quality_metrics_s1}
+\end{table}
+
+\subsubsection{Dataset Lifecycle Management}
+\begin{itemize}
+\item \textbf{Data Split:} Training dataset split into 70\% for model training, 15\% for validation, and 15\% for testing across all document types and languages.
+\item \textbf{Version Control:} Dataset versioned using DVC (Data Version Control) with automated tracking of changes and annotations.
+\item \textbf{Quality Assurance:} Implemented automated validation scripts checking for duplicate documents, annotation consistency, and image quality thresholds.
+\item \textbf{Continuous Integration:} New documents automatically processed through the preprocessing pipeline with quality gates before inclusion in training sets.
+\item \textbf{Limitations Identified:} 
+  \begin{itemize}
+    \item Handwritten documents show 15\% lower annotation accuracy
+    \item Arabic text orientation detection requires manual verification in 8\% of cases
+    \item Low-resolution scans (<150 DPI) require additional preprocessing steps
+  \end{itemize}
+\end{itemize}
+
+\section{Sprint 2: OCR \& Baseline Models}
+In this section, we will present the different steps that enabled the completion of the second sprint.
+
+\subsection{Objectives of Sprint 2}
+This second sprint aims to implement OCR capabilities for multilingual text extraction and develop baseline machine learning models for document classification. The focus is on establishing benchmarks for accuracy and performance that will guide the development of more advanced models.
+
+\subsection{Sprint 2 Backlog}
+Table \ref{tab:backlog_sprint2} presents the backlog for the second sprint.
+
+\begin{longtable}{|c|p{8cm}|c|c|}
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endfirsthead
+
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & Integrate Tesseract OCR for text extraction & High & 3 \\
+  \hline
+  2 & Integrate EasyOCR for multilingual support (EN/FR/AR) & High & 3 \\
+  \hline
+  3 & Develop FastAPI endpoint for OCR inference & High & 3 \\
+  \hline
+  4 & Implement batch processing for multiple documents & Medium & 2 \\
+  \hline
+  5 & Train TF-IDF + SVM baseline classification model & High & 4 \\
+  \hline
+  6 & Benchmark OCR character-level accuracy & High & 2 \\
+  \hline
+  7 & Evaluate baseline model with precision/recall/F1 metrics & High & 3 \\
+  \hline
+  8 & Document baseline results and API endpoints & Medium & 2 \\
+  \hline
+\end{longtable}
+
+\captionsetup{justification=centering}
+\captionof{table}{Sprint 2 Backlog}
+\label{tab:backlog_sprint2}
+
+\subsection{Functional Requirements Specification}
+In this section, we will illustrate the use case diagram for the sprint along with associated textual descriptions.
+
+\subsubsection{Use Case Diagram}
+Figure \ref{fig:diagramme_uc_s2} presents the use case diagram for Sprint 2, dedicated to OCR and baseline models.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/uc_sprint2-ai.png}}
+\caption{Use Case Diagram – Sprint 2}
+\label{fig:diagramme_uc_s2}
+\end{figure}
+
+\subsubsection{Textual Description of Use Cases}
+Table \ref{tab:uc_extract_text} describes in detail the use case "Extract Text from Document".
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{11cm}|}
+\hline
+\textbf{Use Case:} & Extract Text from Document \\
+\hline
+\textbf{Summary:} & The system uses OCR engines to extract text content from document images, supporting multiple languages. \\
+\hline
+\textbf{Actor:} & AI Service \\
+\hline
+\textbf{Pre-condition:} & A preprocessed document image is available in the system. \\
+\hline
+\textbf{Post-condition:} & Extracted text is returned with confidence scores and language detection. \\
+\hline
+\textbf{Main Scenario:} &
+1. The system receives a document image via the OCR API endpoint. \newline
+2. The document language is detected automatically. \newline
+3. The appropriate OCR engine (Tesseract or EasyOCR) is selected. \newline
+4. The OCR engine processes the image and extracts text. \newline
+5. The system calculates confidence scores for extracted text. \newline
+6. Extracted text and metadata are returned to the caller. \\
+\hline
+\textbf{Alternative Scenario:} &
+\textbf{Alternative Scenario A – Low Quality Image:} \newline
+4.1 The OCR engine produces low-confidence results. \newline
+4.2 The system applies additional preprocessing. \newline
+4.3 OCR extraction is retried with enhanced image. \newline
+
+\vspace{0.2cm}
+\textbf{Alternative Scenario B – Unsupported Language:} \newline
+2.1 The detected language is not supported. \newline
+2.2 An error message is returned indicating unsupported language. \\
+\hline
+\end{tabular}
+\caption{Textual description of the use case "Extract Text from Document"}
+\label{tab:uc_extract_text}
+\end{table}
+
+\subsection{Design}
+This section presents the UML diagrams developed for this sprint.
+
+\subsubsection{Class Diagram}
+Figure \ref{fig:dc_sprint2} presents the class diagram designed for OCR and baseline models.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\columnwidth]{img/dc-sprint2-ai.png}
+\caption{Class Diagram – Sprint 2}
+\label{fig:dc_sprint2}
+\end{figure}
+
+\subsubsection{Sequence Diagram}
+Figure \ref{fig:ds_sprint2} represents the sequence diagram for the text extraction scenario.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/ds-ocr-sprint2.png}}
+\caption{Sequence diagram for "Extract Text from Document" use case}
+\label{fig:ds_sprint2}
+\end{figure}
+
+\subsection{Implementation}
+Figure \ref{fig:ocr_interface_s2} illustrates the user flow:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item The user uploads a document image to the OCR service.
+  \item The system detects the document language automatically.
+  \item OCR processing extracts text with confidence scores.
+  \item The extracted text is displayed with highlighting and validation options.
+  \item The document is classified using the baseline TF-IDF + SVM model.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/ocr-interface.png}}
+\caption{OCR Extraction Interface}
+\label{fig:ocr_interface_s2}
+\end{figure}
+
+Figure \ref{fig:baseline_results_s2} shows the baseline model evaluation dashboard, displaying precision, recall, F1 scores, and confusion matrix for document classification across all supported categories.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/baseline-model-results.png}}
+\caption{Baseline Model Evaluation Results}
+\label{fig:baseline_results_s2}
+\end{figure}
+
+\subsection{AI Evaluation and Lifecycle}
+This section details the evaluation metrics and lifecycle management for OCR engines and baseline classification models.
+
+\subsubsection{OCR Performance Metrics}
+Table \ref{tab:ocr_metrics_s2} presents the OCR accuracy evaluation across different languages and document types.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{3cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{3cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Language} & \textbf{Tesseract} & \textbf{EasyOCR} & \textbf{Best} & \textbf{Confidence} \\
+\hline
+English & 89.2\% & 91.7\% & 91.7\% & 0.94 \\
+\hline
+French & 87.8\% & 90.3\% & 90.3\% & 0.92 \\
+\hline
+Arabic & 82.1\% & 88.6\% & 88.6\% & 0.89 \\
+\hline
+Mixed Languages & 85.4\% & 89.1\% & 89.1\% & 0.87 \\
+\hline
+\textbf{Average} & \textbf{86.1\%} & \textbf{89.9\%} & \textbf{89.9\%} & \textbf{0.91} \\
+\hline
+\end{tabular}
+\caption{OCR Character-Level Accuracy by Language}
+\label{tab:ocr_metrics_s2}
+\end{table}
+
+\subsubsection{Baseline Classification Results}
+Table \ref{tab:baseline_classification_s2} shows the performance metrics for the TF-IDF + SVM baseline model.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{3cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Document Type} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Support} \\
+\hline
+Invoice & 0.84 & 0.87 & 0.85 & 245 \\
+\hline
+Receipt & 0.79 & 0.82 & 0.80 & 198 \\
+\hline
+Quote & 0.81 & 0.78 & 0.79 & 156 \\
+\hline
+Expense Report & 0.77 & 0.75 & 0.76 & 134 \\
+\hline
+\textbf{Macro Average} & \textbf{0.80} & \textbf{0.81} & \textbf{0.80} & \textbf{733} \\
+\hline
+\textbf{Weighted Average} & \textbf{0.81} & \textbf{0.82} & \textbf{0.81} & \textbf{733} \\
+\hline
+\end{tabular}
+\caption{Baseline Model Classification Performance}
+\label{tab:baseline_classification_s2}
+\end{table}
+
+\subsubsection{Model Lifecycle Management}
+\begin{itemize}
+\item \textbf{Training Strategy:} Cross-validation with 5-fold strategy to ensure robust baseline performance across document types.
+\item \textbf{Feature Engineering:} TF-IDF vectorization with n-gram range (1,3), maximum features limited to 10,000 to prevent overfitting.
+\item \textbf{Hyperparameter Tuning:} Grid search optimization for SVM parameters (C, gamma, kernel) achieving optimal performance.
+\item \textbf{Performance Monitoring:} Automated evaluation pipeline tracking accuracy degradation and triggering retraining when performance drops below 75\%.
+\item \textbf{Limitations Observed:}
+  \begin{itemize}
+    \item OCR accuracy drops significantly (>20\%) for documents with complex layouts or tables
+    \item Baseline model struggles with documents containing mixed languages (F1-score drops to 0.68)
+    \item Processing time increases exponentially with document size (>2MB images)
+    \item False positive rate of 18\% for similar document types (invoices vs quotes)
+  \end{itemize}
+\end{itemize}
+
+\section{Sprint 3: Advanced AI Models}
+In this section, we will present the organization of Sprint 3, from defining objectives to the implementation phase.
+
+\subsection{Objectives of Sprint 3}
+The main objective of this sprint is to develop and deploy advanced AI models using transformer architectures (BERT, LayoutLM) to achieve production-ready accuracy for document classification and structured field extraction. Additionally, the sprint focuses on implementing an intelligent financial analysis model capable of automatically generating balance sheets (bilans) by aggregating and analyzing extracted financial data from processed documents.
+
+\subsection{Sprint 3 Backlog}
+Table \ref{tab:backlog_sprint3} describes the backlog for Sprint 3.
+
+\begin{longtable}{|c|p{8cm}|c|c|}
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endfirsthead
+
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & Fine-tune multilingual BERT for document classification & High & 5 \\
+  \hline
+  2 & Fine-tune LayoutLM for structured field extraction (vendor, amount, date) & High & 6 \\
+  \hline
+  3 & Implement hyperparameter tuning pipeline with grid search & High & 4 \\
+  \hline
+  4 & Develop cross-validation framework for model selection & High & 3 \\
+  \hline
+  5 & Develop financial analysis model for automated balance sheet generation & High & 5 \\
+  \hline
+  6 & Implement data aggregation logic for revenue and expense categorization & High & 4 \\
+  \hline
+  7 & Create comprehensive evaluation suite with metrics tracking & High & 3 \\
+  \hline
+  8 & Generate model cards with performance documentation & Medium & 2 \\
+  \hline
+  9 & Prepare deployment checklist and operational runbooks & Medium & 2 \\
+  \hline
+\end{longtable}
+
+\captionsetup{justification=centering}
+\captionof{table}{Sprint 3 Backlog}
+\label{tab:backlog_sprint3}
+
+\subsection{Functional Requirements Specification}
+In this section, we will present the use case diagram for the sprint, accompanied by textual descriptions of the main functionalities.
+
+\subsubsection{Use Case Diagram}
+Figure \ref{fig:diagramme_uc_s3} shows the use case diagram corresponding to this sprint.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/uc-sprint3-ai.png}}
+\caption{Use Case Diagram – Sprint 3}
+\label{fig:diagramme_uc_s3}
+\end{figure}
+
+\subsubsection{Textual Description of Use Cases}
+Table \ref{tab:uc_generate_bilan} details the textual description of the use case "Generate Financial Balance Sheet".
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{11cm}|}
+\hline
+\textbf{Use Case} & Generate Financial Balance Sheet \\
+\hline
+\textbf{Summary} & The AI model analyzes processed financial documents and automatically generates a comprehensive balance sheet (bilan) with revenue, expenses, and profit calculations. \\
+\hline
+\textbf{Actor} & AI Financial Analysis Model \\
+\hline
+\textbf{Pre-condition} & Financial documents (invoices, receipts, expense reports) have been processed, classified, and field data has been extracted. \\
+\hline
+\textbf{Post-condition:} & A complete balance sheet is generated with categorized financial data, ready for approval and reporting. \\
+\hline
+\textbf{Main Scenario} &
+1. The model receives a request to generate a balance sheet for a specific period. \newline
+2. The system retrieves all processed documents within the specified date range. \newline
+3. The model analyzes document types and extracts relevant financial data (amounts, dates, categories). \newline
+4. Revenue is calculated by aggregating invoice totals and sales receipts. \newline
+5. Expenses are calculated by categorizing and summing expense reports, purchase orders, and bills. \newline
+6. The model applies business rules to categorize transactions (operational costs, taxes, etc.). \newline
+7. Profit/loss is calculated as the difference between revenue and expenses. \newline
+8. The system generates a structured balance sheet with all financial metrics. \newline
+9. The balance sheet is saved with "Pending Approval" status for user review. \\
+\hline
+\textbf{Alternative Scenarios} & 
+\textbf{A. Incomplete Financial Data:} \newline
+3.1 The model detects missing or incomplete financial information. \newline
+3.2 A warning is generated listing documents with incomplete data. \newline
+3.3 The balance sheet is generated with available data, marked with data quality warnings. \newline
+
+\vspace{0.2cm}
+\textbf{B. Data Inconsistency:} \newline
+6.1 The model detects inconsistencies in categorization or amounts. \newline
+6.2 Confidence scores below threshold trigger manual review flags. \newline
+6.3 The balance sheet is generated but marked for accountant verification. \\
+\hline
+\end{tabular}
+\caption{Textual description of the use case "Generate Financial Balance Sheet"}
+\label{tab:uc_generate_bilan}
+\end{table}
+
+\subsection{Design}
+In this section, we will describe the various diagrams related to this sprint.
+
+\subsubsection{Class Diagram}
+Figure \ref{fig:dc_sprint3} presents the class diagram designed for this sprint.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.7\columnwidth]{img/dc-sprint3-ai.png}}
+\caption{Class Diagram – Sprint 3}
+\label{fig:dc_sprint3}
+\end{figure}
+
+\subsubsection{Sequence Diagram: Generate Balance Sheet}
+Figure \ref{fig:ds_generate_bilan_s3} represents the sequence diagram for the balance sheet generation scenario.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/ds-generate-bilan-sprint3.png}}
+\caption{Sequence diagram for "Generate Financial Balance Sheet" scenario}
+\label{fig:ds_generate_bilan_s3}
+\end{figure}
+
+\subsection{Implementation}
+
+Figure \ref{fig:bilan_generation_process} illustrates the automated balance sheet generation process:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item The model retrieves processed documents for the selected period.
+  \item Financial data is extracted using the trained LayoutLM model.
+  \item Revenue is calculated by aggregating invoice amounts.
+  \item Expenses are categorized and totaled.
+  \item Net profit/loss is calculated.
+  \item A complete balance sheet is generated for approval.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/bilan-generation-process.png}}
+\caption{Automated Balance Sheet Generation Process}
+\label{fig:bilan_generation_process}
+\end{figure}
+
+Figure \ref{fig:bilan_dashboard} presents the generated balance sheet dashboard with financial reports.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/bilan-dashboard.png}}
+\caption{Balance Sheet Dashboard}
+\label{fig:bilan_dashboard}
+\end{figure}
+
+Figure \ref{fig:model_evaluation_s3} illustrates the evaluation metrics achieving 95.5\% accuracy.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/model-evaluation.png}}
+\caption{Model Evaluation Results}
+\label{fig:model_evaluation_s3}
+\end{figure}
+
+\subsection{AI Evaluation and Lifecycle}
+This section presents comprehensive evaluation metrics and lifecycle management for advanced transformer models and financial analysis capabilities.
+
+\subsubsection{Advanced Model Performance}
+Table \ref{tab:advanced_model_metrics_s3} compares the performance of advanced models against baseline results.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{3cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Model} & \textbf{Accuracy} & \textbf{F1-Score} & \textbf{Precision} & \textbf{Recall} \\
+\hline
+TF-IDF + SVM & 81.2\% & 0.81 & 0.80 & 0.81 \\
+\hline
+Multilingual BERT & 94.7\% & 0.95 & 0.94 & 0.95 \\
+\hline
+LayoutLM v2 & 96.3\% & 0.96 & 0.97 & 0.96 \\
+\hline
+Ensemble Model & \textbf{97.1\%} & \textbf{0.97} & \textbf{0.97} & \textbf{0.97} \\
+\hline
+\end{tabular}
+\caption{Advanced Models Performance Comparison}
+\label{tab:advanced_model_metrics_s3}
+\end{table}
+
+\subsubsection{Field Extraction Accuracy}
+Table \ref{tab:field_extraction_s3} details the structured field extraction performance using LayoutLM.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{3cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Field Type} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Exact Match} & \textbf{Partial Match} \\
+\hline
+Vendor Name & 0.94 & 0.92 & 0.93 & 89.2\% & 94.7\% \\
+\hline
+Total Amount & 0.97 & 0.95 & 0.96 & 93.8\% & 97.1\% \\
+\hline
+Date & 0.96 & 0.94 & 0.95 & 91.5\% & 95.9\% \\
+\hline
+Tax Amount & 0.89 & 0.87 & 0.88 & 84.3\% & 89.7\% \\
+\hline
+Invoice Number & 0.92 & 0.90 & 0.91 & 87.6\% & 92.4\% \\
+\hline
+\textbf{Average} & \textbf{0.94} & \textbf{0.92} & \textbf{0.93} & \textbf{89.3\%} & \textbf{94.0\%} \\
+\hline
+\end{tabular}
+\caption{Structured Field Extraction Performance}
+\label{tab:field_extraction_s3}
+\end{table}
+
+\subsubsection{Financial Analysis Model Performance}
+Table \ref{tab:financial_analysis_s3} presents the accuracy of automated balance sheet generation.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{3cm}|p{3cm}|p{4cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Financial Metric} & \textbf{Accuracy} & \textbf{Confidence} & \textbf{Manual Review Rate} \\
+\hline
+Revenue Calculation & 96.8\% & 0.97 & 3.2\% \\
+\hline
+Expense Categorization & 94.2\% & 0.94 & 5.8\% \\
+\hline
+Tax Computation & 92.7\% & 0.93 & 7.3\% \\
+\hline
+Profit/Loss Calculation & 97.5\% & 0.98 & 2.5\% \\
+\hline
+Balance Sheet Accuracy & \textbf{95.5\%} & \textbf{0.96} & \textbf{4.5\%} \\
+\hline
+\end{tabular}
+\caption{Financial Analysis Model Performance}
+\label{tab:financial_analysis_s3}
+\end{table}
+
+\subsubsection{Model Card Summary}
+Table \ref{tab:model_card_s3} provides a comprehensive overview of all deployed models.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{2.5cm}|p{2.5cm}|p{2cm}|p{2cm}|p{2cm}|p{2.5cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Model} & \textbf{Type} & \textbf{Dataset Size} & \textbf{Languages} & \textbf{Accuracy} & \textbf{Status} \\
+\hline
+Document Classifier & BERT-multilingual & 15,000 docs & EN/FR/AR & 94.7\% & Production \\
+\hline
+Field Extractor & LayoutLM v2 & 12,500 docs & EN/FR/AR & 96.3\% & Production \\
+\hline
+Financial Analyzer & Custom Transformer & 8,000 reports & EN/FR & 95.5\% & Production \\
+\hline
+OCR Engine & EasyOCR + Tesseract & N/A & EN/FR/AR & 89.9\% & Production \\
+\hline
+\end{tabular}
+\caption{Model Card Summary}
+\label{tab:model_card_s3}
+\end{table}
+
+\subsubsection{Advanced Model Lifecycle}
+\begin{itemize}
+\item \textbf{Training Strategy:} Fine-tuning pre-trained transformers with domain-specific data using progressive unfreezing and discriminative learning rates.
+\item \textbf{Hyperparameter Optimization:} Bayesian optimization with 50 trials achieving optimal learning rates (2e-5 for BERT, 1e-5 for LayoutLM).
+\item \textbf{Cross-Validation:} Stratified 5-fold cross-validation ensuring balanced representation across document types and languages.
+\item \textbf{Model Versioning:} MLflow tracking with automated model registry and A/B testing framework for production deployment.
+\item \textbf{Continuous Learning:} Active learning pipeline identifying low-confidence predictions for human annotation and model retraining.
+\item \textbf{Performance Monitoring:} Real-time monitoring with automated alerts when accuracy drops below 90\% threshold.
+\item \textbf{Limitations and Future Work:}
+  \begin{itemize}
+    \item Complex table structures still require manual verification in 12\% of cases
+    \item Model performance degrades with document types not seen during training
+    \item Processing time averages 3.2 seconds per document (target: <2 seconds)
+    \item Memory requirements: 8GB GPU memory for inference, limiting scalability
+    \item Planned improvements: Knowledge distillation for model compression, incremental learning for new document types
+  \end{itemize}
+\end{itemize}
+
+\subsubsection{Experiment Tracking and Model Versioning}
+Table \ref{tab:experiment_tracking_s3} shows the key experiments conducted during model development with their respective hyperparameters and results.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{1.5cm}|p{2.5cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|p{1.5cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Exp ID} & \textbf{Model} & \textbf{Learning Rate} & \textbf{Batch Size} & \textbf{Epochs} & \textbf{F1-Score} & \textbf{Status} \\
+\hline
+EXP-001 & BERT-base & 5e-5 & 16 & 10 & 0.89 & Baseline \\
+\hline
+EXP-002 & BERT-base & 2e-5 & 32 & 15 & 0.93 & Improved \\
+\hline
+EXP-003 & BERT-multilingual & 2e-5 & 32 & 15 & 0.95 & Selected \\
+\hline
+EXP-004 & LayoutLM v1 & 1e-5 & 16 & 20 & 0.94 & Baseline \\
+\hline
+EXP-005 & LayoutLM v2 & 1e-5 & 24 & 25 & 0.96 & Selected \\
+\hline
+EXP-006 & Ensemble & N/A & N/A & N/A & \textbf{0.97} & \textbf{Production} \\
+\hline
+\end{tabular}
+\caption{Experiment Tracking Results}
+\label{tab:experiment_tracking_s3}
+\end{table}
+
+Figure \ref{fig:training_curves_s3} illustrates the training and validation curves for the best-performing models, showing convergence patterns and overfitting detection.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/training-validation-curves.png}}
+\caption{Training and Validation Curves for Advanced Models}
+\label{fig:training_curves_s3}
+\end{figure}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Throughout this chapter, we presented the first Release focused on AI Model \& Services. To do so, we covered use case analysis, detailed design through several illustrative UML diagrams, as well as the implementation phase. The next chapter will be dedicated to the second release, which focuses on backend services and integration with the AI model layer.

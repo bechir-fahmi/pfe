@@ -1,0 +1,27 @@
+\chapter*{General Introduction}
+\addcontentsline{toc}{chapter}{General Introduction} % to include the introduction to the table of content
+\markboth{General Introduction}{} %To redefine the section page head
+
+The rapid advancement of computer science and the rise of artificial intelligence have profoundly transformed the way modern businesses operate. In a context where digitization and automation are becoming essential for improving efficiency and competitiveness, accounting management remains a field largely dominated by manual and repetitive processes.
+
+Managing accounting documents (invoices, receipts, purchase orders, bank statements, quotes, etc.) is both time-consuming and prone to human error, which negatively impacts the productivity of companies and accounting firms. In response to this challenge, the intelligent automation of these processes emerges as a crucial solution.
+
+It is in this context that our AI-powered accounting automation project was developed. This intelligent web application is designed to digitize, classify, and automatically analyze a company's accounting documents using advanced technologies such as OCR (Optical Character Recognition), Natural Language Processing (NLP), and Machine Learning. The solution aims to significantly reduce the workload of accounting managers while ensuring accurate and real-time financial tracking.
+
+The application offers several key features, including importing accounting documents in various formats, secure cloud-based storage via Cloudinary, intelligent data extraction and classification, and the generation of financial reports (balance sheet) and interactive dashboards. The goal is twofold: to simplify the daily management of accounting tasks and to provide better financial visibility for faster and more informed decision-making.
+
+The project was developed using modern technologies such as Python (FastAPI) for the AI service, NestJS for the backend, PostgreSQL for the database, and React with TypeScript for the frontend. AI libraries such as Tesseract OCR, scikit-learn, and BERT are used for intelligent document processing, while Docker ensures consistent deployment across environments.
+
+This report is structured according to our two-release development plan:
+
+\begin{itemize}[label=\textbullet,font=\normalsize]
+    \item Chapter One, entitled \og Project Framework \fg{}, presents the overall context of the project, the existing solutions, and the agile methodology adopted for this work.
+    \item Chapter Two, entitled \og Requirements Specification \fg{}, focuses on the analysis and definition of functional and non-functional requirements derived from the identification of the system’s actors. It also presents the global use-case diagram, the class diagram of the application, the release breakdown, and the overall system architecture.
+    \item Chapter Three, entitled \og Release 1: AI Model \&
+Services \fg{}, describes the first release structured around four sprints: data collection and preprocessing, OCR and baseline models, advanced AI models (training, tuning, evaluation), and AI service packaging (API wrapping and deployment readiness).
+    \item Chapter Four, entitled \og Release 2: Platform and Deployment \fg{}, details the second release composed of four sprints: backend core and security, frontend core and dashboards, document storage and balance sheet generation service, and DevOps with CI/CD and end-to-end validation.
+\end{itemize}
+
+Finally, the report concludes with a general conclusion that summarizes the results obtained and highlights some perspectives for future work.
+
+Through this project, we aim to contribute to the modernization of accounting management tools by leveraging artificial intelligence to bring greater efficiency, accuracy, and confidence to financial decision-making.

@@ -1,0 +1,629 @@
+\chapter{Release 2: Platform \& Deployment}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+In this chapter, we will detail the development phases corresponding to the sprints planned for the second release: first, the sprint dedicated to backend core services and security implementation, then the sprint focused on frontend dashboard development, and finally, the sprint covering document storage integration, balance sheet generation, and comprehensive DevOps implementation for production deployment.
+
+\section{Sprint 4: Backend Core \& Security}
+In this section, we will describe the different steps that led to the completion of the fourth sprint.
+
+\subsection{Objectives of Sprint 4}
+The main objective of this fourth sprint is to establish a robust backend infrastructure with secure authentication, authorization mechanisms, and core API endpoints for document management. This includes implementing JWT-based authentication, role-based access control (RBAC), PostgreSQL database integration, and RESTful API development using NestJS framework.
+
+\subsection{Sprint 4 Backlog}
+Table \ref{tab:backlog_sprint4} presents the backlog for the fourth sprint.
+
+\begin{longtable}{|c|p{8cm}|c|c|}
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endfirsthead
+
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & As a developer, I want to set up NestJS backend with TypeScript configuration for a robust application structure. & High & 2 \\
+  \hline
+  2 & As a developer, I want to configure PostgreSQL database with TypeORM for data persistence. & High & 3 \\
+  \hline
+  3 & As a user, I want to register an account with email and password to access the system. & High & 3 \\
+  \hline
+  4 & As a user, I want to authenticate with JWT tokens for secure API access. & High & 4 \\
+  \hline
+  5 & As an administrator, I want role-based access control (RBAC) to manage user permissions. & High & 4 \\
+  \hline
+  6 & As a developer, I want to create RESTful API endpoints for document operations (CRUD). & High & 5 \\
+  \hline
+  7 & As a developer, I want to implement request validation and error handling middleware. & Medium & 3 \\
+  \hline
+  8 & As a developer, I want to integrate password hashing with bcrypt for secure authentication. & High & 2 \\
+  \hline
+  9 & As a user, I want password reset functionality via email for account recovery. & Medium & 3 \\
+  \hline
+\end{longtable}
+
+\captionsetup{justification=centering}
+\captionof{table}{Sprint 4 Backlog}
+\label{tab:backlog_sprint4}
+
+\subsection{Functional Requirements Specification}
+In this section, we will present the backend system's functional requirements using a use case diagram illustrating the main scenarios, followed by detailed textual descriptions.
+
+\subsubsection{Use Case Diagram}
+Figure \ref{fig:diagramme_uc_s4} presents the use case diagram for Sprint 4, dedicated to backend core and security.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/uc-sprint4-backend.png}}
+\caption{Use Case Diagram – Sprint 4}
+\label{fig:diagramme_uc_s4}
+\end{figure}
+
+\subsubsection{Textual Description of Use Cases}
+Table \ref{tab:uc_authenticate_jwt} describes in detail the use case "Authenticate with JWT".
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{11cm}|}
+\hline
+\textbf{Use Case} & Authenticate with JWT \\
+\hline
+\textbf{Summary} & The user authenticates using email and password, and receives a JWT token for subsequent API requests. \\
+\hline
+\textbf{Actor} & Registered User \\
+\hline
+\textbf{Pre-condition} & The user has a valid registered account in the system. \\
+\hline
+\textbf{Post-condition} & The user receives a JWT access token and refresh token for secure API access. \\
+\hline
+\textbf{Main Scenario} &
+1. The user sends a POST request to /auth/login with email and password. \newline
+2. The backend validates the request payload format. \newline
+3. The system retrieves the user record from the database using the email. \newline
+4. The password is verified against the stored bcrypt hash. \newline
+5. If credentials are valid, the system generates JWT access and refresh tokens. \newline
+6. The tokens are returned in the response with user profile information. \newline
+7. The client stores tokens for subsequent authenticated requests. \\
+\hline
+\textbf{Alternative Scenario} &
+\textbf{A: Invalid Credentials} \newline
+4.1 The password verification fails. \newline
+4.2 The system returns a 401 Unauthorized error. \newline
+4.3 An error message "Invalid email or password" is displayed. \newline
+
+\vspace{0.2cm}
+\textbf{B: Account Not Found} \newline
+3.1 No user record is found with the provided email. \newline
+3.2 The system returns a 404 Not Found error. \newline
+3.3 The user is prompted to register or check the email. \newline
+
+\vspace{0.2cm}
+\textbf{C: Account Deactivated} \newline
+5.1 The user account status is marked as inactive. \newline
+5.2 The system returns a 403 Forbidden error. \newline
+5.3 A message indicates the account has been deactivated. \\
+\hline
+\end{tabular}
+\caption{Textual description of the use case "Authenticate with JWT"}
+\label{tab:uc_authenticate_jwt}
+\end{table}
+
+\subsection{Design}
+This section is dedicated to presenting the UML diagrams associated with this sprint.
+
+\subsubsection{Class Diagram}
+Figure \ref{fig:dc_sprint4} illustrates the class diagram for the backend core and security sprint.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.75\columnwidth]{img/dc-sprint4-backend.png}}
+\caption{Class Diagram – Sprint 4}
+\label{fig:dc_sprint4}
+\end{figure}
+
+\subsubsection{Sequence Diagram: JWT Authentication}
+Figure \ref{fig:ds_auth_jwt_s4} illustrates the sequence diagram corresponding to the JWT authentication scenario.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/ds-jwt-auth-sprint4.png}}
+\caption{Sequence diagram for "Authenticate with JWT" scenario}
+\label{fig:ds_auth_jwt_s4}
+\end{figure}
+
+\subsection{Implementation}
+To better understand the backend implementation, we will present the key functionalities developed in Sprint 4.
+
+Figure \ref{fig:backend_architecture_s4} displays the NestJS backend architecture with modular organization, showing the separation of concerns across authentication, documents, users, and database modules.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/backend-architecture.png}}
+\caption{Backend Architecture with NestJS}
+\label{fig:backend_architecture_s4}
+\end{figure}
+
+Figure \ref{fig:jwt_auth_flow_s4} illustrates the JWT authentication flow implementation, showing how users authenticate, receive tokens, and use them for subsequent API requests with role-based access control.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/jwt-auth-implementation.png}}
+\caption{JWT Authentication Implementation}
+\label{fig:jwt_auth_flow_s4}
+\end{figure}
+
+Figure \ref{fig:api_endpoints_s4} presents the Swagger API documentation interface, displaying all available RESTful endpoints with request/response schemas, authentication requirements, and testing capabilities.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/swagger-api-docs.png}}
+\caption{API Documentation with Swagger}
+\label{fig:api_endpoints_s4}
+\end{figure}
+\section{Sprint 5: Frontend Dashboards}
+In this section, we will present the different steps that enabled the completion of the fifth sprint.
+
+\subsection{Objectives of Sprint 5}
+This fifth sprint aims to develop intuitive and responsive frontend dashboards using React, Vite, and TypeScript. The focus is on creating user interfaces for document management, financial reporting visualization, and administrative controls. The dashboards integrate with backend APIs to display real-time data from processed documents and approved balance sheets.
+
+\subsection{Sprint 5 Backlog}
+Table \ref{tab:backlog_sprint5} presents the backlog for the fifth sprint.
+
+\begin{longtable}{|c|p{8cm}|c|c|}
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endfirsthead
+
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & As a user, I want a responsive dashboard interface to view document statistics and financial metrics. & High & 4 \\
+  \hline
+  2 & As a user, I want to upload documents through a drag-and-drop interface for easy submission. & High & 3 \\
+  \hline
+  3 & As a user, I want to view a list of my uploaded documents with filtering and sorting options. & High & 4 \\
+  \hline
+  4 & As a user, I want to see document details including extracted data and classification results. & High & 3 \\
+  \hline
+  5 & As an accountant, I want to view financial balance sheets with revenue, expenses, and profit charts. & High & 5 \\
+  \hline
+  6 & As an accountant, I want to approve or reject AI-generated balance sheets. & High & 3 \\
+  \hline
+  7 & As a user, I want multi-language support (EN/FR/AR) for the interface using i18next. & Medium & 3 \\
+  \hline
+  8 & As a user, I want to view PDF documents inline with zoom and navigation controls. & Medium & 3 \\
+  \hline
+  9 & As an admin, I want to manage users and view system activity logs. & Medium & 4 \\
+  \hline
+\end{longtable}
+
+\captionsetup{justification=centering}
+\captionof{table}{Sprint 5 Backlog}
+\label{tab:backlog_sprint5}
+
+\subsection{Functional Requirements Specification}
+In this section, we will illustrate the use case diagram for the sprint along with associated textual descriptions.
+
+\subsubsection{Use Case Diagram}
+Figure \ref{fig:diagramme_uc_s5} presents the use case diagram for Sprint 5, dedicated to frontend dashboards.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/uc-sprint5-frontend.png}}
+\caption{Use Case Diagram – Sprint 5}
+\label{fig:diagramme_uc_s5}
+\end{figure}
+
+\subsubsection{Textual Description of Use Cases}
+Table \ref{tab:uc_view_dashboard} describes in detail the use case "View Financial Dashboard".
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{11cm}|}
+\hline
+\textbf{Use Case:} & View Financial Dashboard \\
+\hline
+\textbf{Summary:} & The user accesses the financial dashboard to view real-time statistics, revenue/expense charts, and balance sheet status. \\
+\hline
+\textbf{Actor:} & Authenticated User (Accountant) \\
+\hline
+\textbf{Pre-condition:} & The user is authenticated and has access to financial reporting features. \\
+\hline
+\textbf{Post-condition:} & The dashboard displays comprehensive financial metrics from approved balance sheets. \\
+\hline
+\textbf{Main Scenario:} &
+1. The user navigates to the dashboard page. \newline
+2. The frontend sends a request to /documents/dashboard-stats endpoint. \newline
+3. The backend aggregates data from approved bilans and processed documents. \newline
+4. Financial metrics are calculated (total revenue, expenses, profit). \newline
+5. Monthly chart data is prepared for visualization. \newline
+6. The frontend receives the data and displays it with charts and cards. \newline
+7. The user can interact with charts to view detailed breakdowns. \\
+\hline
+\textbf{Alternative Scenario:} &
+\textbf{Alternative Scenario A – No Approved Bilans:} \newline
+3.1 The system finds no approved balance sheets. \newline
+3.2 The dashboard displays empty state with a message. \newline
+3.3 The user is prompted to process documents and generate bilans. \newline
+
+\vspace{0.2cm}
+\textbf{Alternative Scenario B – API Error:} \newline
+2.1 The backend request fails due to network or server error. \newline
+2.2 An error state is displayed with retry option. \newline
+2.3 The user can manually refresh to retry the request. \\
+\hline
+\end{tabular}
+\caption{Textual description of the use case "View Financial Dashboard"}
+\label{tab:uc_view_dashboard}
+\end{table}
+
+\subsection{Design}
+This section presents the UML diagrams developed for this sprint.
+
+\subsubsection{Class Diagram}
+Figure \ref{fig:dc_sprint5} presents the class diagram designed for frontend components and services.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\columnwidth]{img/dc-sprint5-frontend.png}
+\caption{Class Diagram – Sprint 5}
+\label{fig:dc_sprint5}
+\end{figure}
+
+\subsubsection{Sequence Diagram}
+Figure \ref{fig:ds_sprint5} represents the sequence diagram for the dashboard data retrieval scenario.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/ds-dashboard-sprint5.png}}
+\caption{Sequence diagram for "View Financial Dashboard" use case}
+\label{fig:ds_sprint5}
+\end{figure}
+
+\subsection{Implementation}
+Figure \ref{fig:main_dashboard_s5} illustrates the main dashboard interface displaying key financial metrics:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item Statistics cards showing total documents, users, and financial summaries.
+  \item Monthly revenue, expense, and cashflow charts with interactive tooltips.
+  \item Balance sheet approval status with pending, approved, and rejected counts.
+  \item Recent activity feed showing document uploads and bilan events.
+  \item Documents by type distribution with visual charts.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/main-dashboard.png}}
+\caption{Main Financial Dashboard Interface}
+\label{fig:main_dashboard_s5}
+\end{figure}
+
+Figure \ref{fig:document_upload_s5} shows the document upload interface with drag-and-drop functionality, file preview, and batch upload support.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/document-upload.png}}
+\caption{Document Upload Interface}
+\label{fig:document_upload_s5}
+\end{figure}
+
+Figure \ref{fig:document_list_s5} presents the document management interface with advanced filtering, sorting, search capabilities, and status indicators for processing stages.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/document-list.png}}
+\caption{Document List with Filtering}
+\label{fig:document_list_s5}
+\end{figure}
+
+Figure \ref{fig:bilan_approval_s5} displays the balance sheet approval interface where accountants review AI-generated financial reports, verify accuracy, and approve or reject them with comments.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/bilan-approval-interface.png}}
+\caption{Balance Sheet Approval Interface}
+\label{fig:bilan_approval_s5}
+\end{figure}
+
+Figure \ref{fig:multilang_s5} illustrates the multi-language support implementation using i18next, allowing users to switch between English, French, and Arabic interfaces seamlessly.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/multilang-interface.png}}
+\caption{Multi-Language Support (i18next)}
+\label{fig:multilang_s5}
+\end{figure}
+\section{Sprint 6: Document Storage, Balance Sheet Generation \& DevOps}
+In this section, we will present the organization of Sprint 6, from defining objectives to the implementation phase and DevOps deployment.
+
+\subsection{Objectives of Sprint 6}
+The main objective of this sprint is to integrate cloud storage for document management using Cloudinary, implement the complete balance sheet generation workflow, and establish a comprehensive DevOps pipeline for automated deployment. This includes containerization with Docker, CI/CD setup with Jenkins, code quality monitoring, and production deployment infrastructure.
+
+\subsection{Sprint 6 Backlog}
+Table \ref{tab:backlog_sprint6} describes the backlog for Sprint 6.
+
+\begin{longtable}{|c|p{8cm}|c|c|}
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endfirsthead
+
+  \hline
+  \rowcolor{blue!20}
+  \textbf{ID} & \textbf{Feature} & \textbf{Priority} & \textbf{Estimation (days)} \\
+  \hline
+  \endhead
+
+  \hline
+  \endfoot
+
+  \hline
+  \endlastfoot
+
+  1 & Integrate Cloudinary for document storage and retrieval & High & 3 \\
+  \hline
+  2 & Implement document upload workflow with AI processing integration & High & 4 \\
+  \hline
+  3 & Create balance sheet generation workflow with approval mechanism & High & 5 \\
+  \hline
+  4 & Develop automated bilan calculation from processed documents & High & 4 \\
+  \hline
+  5 & Set up Docker containerization for all three services & High & 4 \\
+  \hline
+  6 & Configure Jenkins CI/CD pipeline for automated builds & High & 5 \\
+  \hline
+  7 & Integrate SonarQube for code quality analysis & Medium & 3 \\
+  \hline
+  8 & Set up Nexus for artifact management & Medium & 2 \\
+  \hline
+  9 & Implement Prometheus and Grafana for monitoring & Medium & 4 \\
+  \hline
+  10 & Deploy application to production environment & High & 3 \\
+  \hline
+\end{longtable}
+
+\captionsetup{justification=centering}
+\captionof{table}{Sprint 6 Backlog}
+\label{tab:backlog_sprint6}
+
+\subsection{Functional Requirements Specification}
+In this section, we will present the use case diagram for the sprint, accompanied by textual descriptions of the main functionalities.
+
+\subsubsection{Use Case Diagram}
+Figure \ref{fig:diagramme_uc_s6} shows the use case diagram corresponding to this sprint.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/uc-sprint6-storage.png}}
+\caption{Use Case Diagram – Sprint 6}
+\label{fig:diagramme_uc_s6}
+\end{figure}
+
+\subsubsection{Textual Description of Use Cases}
+Table \ref{tab:uc_upload_document} details the textual description of the use case "Upload and Process Document".
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{11cm}|}
+\hline
+\textbf{Use Case} & Upload and Process Document \\
+\hline
+\textbf{Summary} & The user uploads a document which is stored in Cloudinary, then processed by the AI model for classification and data extraction. \\
+\hline
+\textbf{Actor} & Authenticated User \\
+\hline
+\textbf{Pre-condition} & The user is authenticated and has permission to upload documents. \\
+\hline
+\textbf{Post-condition:} & The document is stored, processed, classified, and data is extracted and saved to the database. \\
+\hline
+\textbf{Main Scenario} &
+1. The user selects a document file through the upload interface. \newline
+2. The frontend sends the file to the backend /documents/upload endpoint. \newline
+3. The backend validates the file type and size. \newline
+4. The file is uploaded to Cloudinary and a secure URL is returned. \newline
+5. The backend sends the document to the AI model service for processing. \newline
+6. The AI model performs OCR to extract text. \newline
+7. The document is classified into a category (invoice, receipt, etc.). \newline
+8. Structured fields are extracted (vendor, amount, date, tax). \newline
+9. The extracted data and Cloudinary URL are saved to PostgreSQL. \newline
+10. The user receives a success notification with document details. \\
+\hline
+\textbf{Alternative Scenarios} & 
+\textbf{A. Invalid File Type:} \newline
+3.1 The system detects an unsupported file format. \newline
+3.2 An error message is returned to the user. \newline
+3.3 The upload is rejected. \newline
+
+\vspace{0.2cm}
+\textbf{B. AI Processing Failure:} \newline
+6.1 The AI model fails to process the document. \newline
+6.2 The document is marked with "Processing Failed" status. \newline
+6.3 An error notification is sent to the user with retry option. \\
+\hline
+\end{tabular}
+\caption{Textual description of the use case "Upload and Process Document"}
+\label{tab:uc_upload_document}
+\end{table}
+
+\subsection{Design}
+In this section, we will describe the various diagrams related to this sprint.
+
+\subsubsection{Class Diagram}
+Figure \ref{fig:dc_sprint6} presents the class diagram designed for document storage and balance sheet generation.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.75\columnwidth]{img/dc-sprint6-storage.png}}
+\caption{Class Diagram – Sprint 6}
+\label{fig:dc_sprint6}
+\end{figure}
+
+\subsubsection{Sequence Diagram: Document Upload and Processing}
+Figure \ref{fig:ds_upload_s6} represents the sequence diagram for the document upload and AI processing workflow.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/ds-upload-process-sprint6.png}}
+\caption{Sequence diagram for "Upload and Process Document" scenario}
+\label{fig:ds_upload_s6}
+\end{figure}
+
+\subsection{Implementation}
+
+Figure \ref{fig:cloudinary_integration_s6} displays the Cloudinary integration showing document upload, storage, and secure URL generation for document access.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/cloudinary-integration.png}}
+\caption{Cloudinary Document Storage Integration}
+\label{fig:cloudinary_integration_s6}
+\end{figure}
+
+Figure \ref{fig:bilan_workflow_s6} illustrates the complete balance sheet generation workflow, from document processing to approval and report generation.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.95\columnwidth]{img/realisation/bilan-generation-workflow.png}}
+\caption{Balance Sheet Generation Workflow}
+\label{fig:bilan_workflow_s6}
+\end{figure}
+
+\subsection{DevOps and Deployment}
+
+\subsubsection{The DevOps Approach}
+DevOps is an approach that brings together development and operations teams to improve the software development process, as shown in Figure \ref{fig:devops}. By combining automation, collaboration, and continuous integration, DevOps aims to accelerate software delivery, improve quality, and foster better collaboration between teams. Adopting DevOps enables organizations to achieve greater agility, reduce human errors, and enhance efficiency in application deployment.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/devops/what-is-devops.png}}
+\caption{DevOps Approach}
+\label{fig:devops}
+\end{figure}
+
+\subsubsection{DevOps Architecture}
+The DevOps architecture in Figure \ref{fig:archdevops} combines tools such as Jenkins, Nexus, SonarQube, npm, pip, Docker, Prometheus, and Grafana to automate and improve the software development process. These tools enable build, testing, deployment, artifact management, code quality inspection, containerized application sharing, infrastructure monitoring, data visualization, and more.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/devops/devopsarchitecture.png}}
+\caption{DevOps Architecture}
+\label{fig:archdevops}
+\end{figure}
+
+\subsubsection{Benefits of DevOps}
+DevOps plays an essential role in the software development lifecycle by providing several advantages:
+
+\begin{itemize}[label=\textbullet,font=\normalsize]
+
+\item \textbf{Improved Collaboration:}
+DevOps promotes close collaboration between development, operations, and quality assurance teams, leading to better decisions and faster problem resolution.
+
+\item \textbf{Faster and Continuous Delivery:}
+Automation of development, testing, and deployment processes enables faster and more predictable software delivery.
+
+\item \textbf{Quality and Reliability:}
+Integrating automated testing and quality checks throughout development improves code quality and reduces error risks.
+
+\item \textbf{Agility and Flexibility:}
+DevOps supports agile practices, helping teams respond quickly to changes and adapt to user needs.
+
+\item \textbf{Efficient Infrastructure Management:}
+Leveraging Infrastructure as Code (IaC) and container orchestration enables efficient, reproducible infrastructure management.
+
+\end{itemize}
+
+\subsubsection{The CI/CD Pipeline}
+DevOps relies on the CI/CD (Continuous Integration/Continuous Delivery) pipeline, which automates development, testing, and deployment processes. Continuous Integration involves developers frequently merging code into a shared repository with automated tests. Continuous Delivery automates deployment to production-like environments.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/devops/devops.png}}
+\caption{CI/CD Pipeline in DevOps}
+\label{fig:cycledevops}
+\end{figure}
+
+\subsubsection{Jenkins Pipeline Setup}
+Jenkins was configured to automate the build, test, and deployment pipeline. The pipeline includes stages for code checkout, dependency installation, testing, building Docker images, and deploying to target environments.
+
+\subsubsection{Artifact Management with Nexus}
+Nexus was used to store and manage software artifacts generated during development. A centralized Nexus repository was set up for artifact storage. Jenkins pipelines were configured to fetch artifacts directly from Nexus, ensuring consistency during deployments.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/devops/nexus-front.PNG}}
+\caption{Nexus Interface}
+\label{fig:Nexus}
+\end{figure}
+
+\subsubsection{Code Quality with SonarQube}
+SonarQube was integrated to improve code quality, detect potential issues, and enforce best practices. It provides features such as code complexity analysis, vulnerability detection, and test coverage measurement.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/devops/sonarqube.PNG}}
+\caption{SonarQube Interface}
+\label{fig:sonarqube}
+\end{figure}
+
+\subsubsection{Monitoring with Grafana and Prometheus}
+Grafana and Prometheus were used for monitoring and tracking. Prometheus was configured to collect metrics such as resource usage, system performance, and response times. Grafana provided custom dashboards to visualize these metrics.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{img/devops/prometheus.PNG}
+\caption{Prometheus Interface}
+\label{fig:prometheus}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{img/devops/grafana.PNG}
+\caption{Grafana Monitoring Dashboard}
+\label{fig:grafana}
+\end{figure}
+
+\subsubsection{Docker and Containerization}
+Docker was used to containerize our three-tier application. The AI Model service (Python/FastAPI), Backend service (NestJS/TypeScript), and Frontend application (React/Vite) were packaged into containers. Docker Compose facilitated deployment with PostgreSQL database integration. This approach ensured consistent deployments across development, staging, and production environments.
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/sprint3/realisation/docker.PNG}}
+\caption{Docker Containers}
+\label{fig:imgdocker}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\frame{\includegraphics[width=0.9\columnwidth]{img/sprint3/realisation/imageD.PNG}}
+\caption{Docker Images}
+\label{fig:contdocker}
+\end{figure}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Throughout this chapter, we presented the second release focused on Platform \& Deployment. We covered backend security implementation, frontend dashboard development, cloud storage integration, balance sheet generation workflows, and comprehensive DevOps practices. The application achieved production-ready status with automated CI/CD pipelines, containerized deployment, and comprehensive monitoring. This completes the development of our Intelligent Accounting Management System with end-to-end automation from document ingestion to financial reporting.

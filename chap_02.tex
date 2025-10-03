@@ -1,0 +1,420 @@
+\chapter{Requirements Analysis and Specification}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+In this chapter, we present the analysis of functional and non-functional requirements of our application by defining the system's actors, functional requirements per actor, and non-functional requirements. We then present the global use-case diagram and the system component diagram. Finally, we detail the project management approach using SCRUM methodology, the application architecture, and the work environment used throughout the project.
+
+\section{Requirements Specification}
+
+In this section, we summarize the objectives of IAMS and identify the key actors and requirements of the system.
+
+The Intelligent Accounting Management System (IAMS) aims to:
+\begin{itemize}[label=\textbullet]
+  \item Provide an end-to-end, AI-assisted accounting document management experience.
+  \item Automate document ingestion, OCR-based text extraction, and intelligent classification.
+  \item Enable intelligent search (keyword, semantic, and hybrid) with pgvector to accelerate retrieval.
+  \item Generate financial reports (bilans) and dashboards based on approved data.
+  \item Support secure collaboration through document sharing and approval workflows.
+\end{itemize}
+
+\subsection{Actors Identification}
+
+An actor represents a role that interacts directly with the system. Within the framework of our project, four main actors are involved:
+
+\begin{itemize}[label=\textbullet]
+\item \textbf{Administrator}: Manages user accounts and assigns roles to control system access.
+
+\item \textbf{Accountant}: Uploads and manages documents, triggers classification, generates balance sheets, and reviews financial data.
+
+\item \textbf{Finance Manager}: Reviews and approves balance sheets, monitors financial KPIs through dashboards, and exports official reports.
+
+\item \textbf{System (AI/Backend)}: Performs automated OCR/NLP/ML tasks, orchestrates workflows, and enforces security policies.
+\end{itemize}
+
+\subsection{Functional Requirements per Actor}
+
+In this section, we present the functional requirements organized by actor:
+
+\begin{itemize}[label=\textbullet]
+\item \textbf{Administrator}
+  \begin{itemize}
+    \item Manage user accounts (create, view, update, delete users)
+    \item Assign roles to users (Administrator, Accountant, Finance Manager)
+    \item View user profiles and system statistics
+  \end{itemize}
+
+\item \textbf{Accountant}
+  \begin{itemize}
+    \item Upload documents (PDF, images) individually or in batch
+    \item View and manage document list with metadata
+    \item Trigger automatic document classification
+    \item View classification results with confidence scores
+    \item Share documents with other users
+    \item Search documents using keyword, semantic, and hybrid search
+    \item Generate balance sheets from selected documents
+    \item Review generated balance sheets
+    \item Delete documents
+  \end{itemize}
+
+\item \textbf{Finance Manager}
+  \begin{itemize}
+    \item Review and approve/reject balance sheets
+    \item View financial dashboards with real-time KPIs
+    \item Monitor monthly financial trends (revenue, expenses, cashflow)
+    \item Export approved balance sheets as PDF
+    \item View recent system activity
+  \end{itemize}
+
+\item \textbf{System (AI/Backend)}
+  \begin{itemize}
+    \item Automatically classify uploaded documents into types (invoice, receipt, quote, purchase order, etc.)
+    \item Extract text from documents using OCR (Tesseract, EasyOCR)
+    \item Extract key entities (amounts, dates, vendor names) from documents
+    \item Perform semantic similarity search using pgvector
+    \item Generate financial summaries and balance sheets
+    \item Enforce JWT-based authentication and role-based access control
+    \item Store documents securely in Cloudinary
+  \end{itemize}
+\end{itemize}
+
+\subsection{Non-functional Requirements}
+
+\begin{itemize}[label=\textbullet]
+\item \textbf{Navigation:} Comfortable navigation with clear sidebars and intuitive menus.
+
+\item \textbf{Accessibility:} Responsive design supporting desktop, tablet, and mobile devices.
+
+\item \textbf{Interactivity:} Smooth interaction with real-time feedback on document processing status.
+
+\item \textbf{Consistency:} Visual harmony using modern design system (Tailwind CSS, shadcn/ui components).
+
+\item \textbf{Performance:} Quick response times with acceptable latency for classification and search operations.
+
+\item \textbf{Security:} JWT-based authentication, role-based access control, and secure document storage in Cloudinary.
+
+\item \textbf{Scalability:} Containerized architecture supporting increased document volumes and user growth.
+
+\item \textbf{Reliability:} Accurate financial calculations and data integrity for audit compliance.
+
+\item \textbf{Maintainability:} Clean, well-structured code following NestJS and React best practices.
+\end{itemize}
+
+\section{Global Use-Case Diagram}
+
+Figure \ref{fig:use_case_global} presents the global use-case diagram illustrating the functional behavior of the system.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\columnwidth]{img/use_case_global.png}
+\caption{Global use-case diagram}
+\label{fig:use_case_global}
+\end{figure}
+
+Note that a user can be an Administrator, an Accountant, or a Finance Manager, each with specific permissions aligned with their responsibilities.
+
+\section{System Component Diagram}
+
+Figure \ref{fig:component_diagram} presents the system component diagram illustrating the main architectural components, their interactions, and the technologies used in each layer.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\columnwidth]{img/component_diagram.png}
+\caption{System Component Diagram}
+\label{fig:component_diagram}
+\end{figure}
+
+The system architecture is organized into the following layers:
+
+\begin{itemize}[label=\textbullet]
+\item \textbf{Presentation Layer}: React/Vite frontend providing a modern, responsive user interface with components for document management, search, dashboards, and user administration. Accessible via standard web browsers on port 80/443.
+
+\item \textbf{Business Layer}: 
+  \begin{itemize}
+    \item \textbf{NestJS Backend (Port 3000)}: Handles business logic, authentication (JWT), role-based access control, and orchestrates communication between frontend and AI service. Core modules include Auth, Users, Documents, Bilan, and Dashboard.
+    \item \textbf{FastAPI AI Service (Port 8000)}: Provides OCR, document classification, entity extraction, semantic embedding, and financial analysis capabilities using advanced ML models (TF-IDF+SVM, BERT, LayoutLM).
+  \end{itemize}
+
+\item \textbf{Data Access Layer}: TypeORM serves as the object-relational mapping layer, connecting the backend to PostgreSQL database with pgvector extension for semantic similarity search.
+
+\item \textbf{Persistence Layer}: PostgreSQL database (Port 5432) stores all application data including users, documents, bilans, and document sharing relationships. The pgvector extension enables efficient semantic search capabilities.
+
+\item \textbf{External Services}: Cloudinary provides secure cloud storage for uploaded documents with CDN capabilities.
+
+\item \textbf{Infrastructure}: Docker container hosts all services with Nginx as reverse proxy for routing requests and Supervisor for process management.
+\end{itemize}
+
+All components communicate via RESTful APIs using JSON, ensuring loose coupling and scalability. The entire system is containerized using Docker with Nginx as a reverse proxy and Supervisor for process management.
+
+\section{Project Management with SCRUM}
+
+In this section, we establish the product backlog and plan the sprints distributed across different releases.
+
+\subsection{Release Breakdown}
+
+Table \ref{tab:release_breakdown} details the release breakdown and associated sprints.
+
+\begin{longtable}{|m{3cm}|m{11cm}|}
+\hline
+\rowcolor{blue!20}
+\textbf{Release ID} & \textbf{Sprint Names} \\
+\hline
+\endhead
+\endfoot
+\endlastfoot
+
+1: AI Model \& Services &
+\begin{itemize}[label=\textbullet,font=\normalsize,nosep,leftmargin=*]
+    \item Sprint 1: Data Collection \& Preprocessing
+    \item Sprint 2: OCR \& Baseline Models
+    \item Sprint 3: Advanced AI Models
+\end{itemize} \\
+\hline 
+
+2: Platform \& Deployment &
+\begin{itemize}[label=\textbullet,font=\normalsize,nosep,leftmargin=*]
+    \item Sprint 4: Backend Core \& Security
+    \item Sprint 5: Frontend Dashboards
+    \item Sprint 6: Document Storage, Balance Sheet, DevOps
+\end{itemize} \\
+\hline
+
+\captionsetup{justification=centering,margin=2cm}
+\caption{Release and Sprint Breakdown}
+\label{tab:release_breakdown}
+\end{longtable}
+
+\subsection{Sprint Planning}
+
+Figure \ref{fig:sprint_planning} illustrates the Gantt chart showing the detailed planning of tasks.
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=1\columnwidth]{img/diagram-gantt.png}}
+\caption{Sprint planning (Gantt chart)}
+\label{fig:sprint_planning}
+\end{figure}
+\newpage
+
+
+\subsection{Product Backlog}
+
+Table \ref{tab:backlog} presents the product backlog organized by epics and user stories.
+
+\captionsetup[table]{justification=centering}
+
+\begin{longtable}{|c|p{3.5cm}|c|p{6.5cm}|c|}
+    \hline
+    \rowcolor{blue!20}
+    \textbf{ID} & \textbf{Epic} & \textbf{ID} & \textbf{User Story} & \textbf{Priority} \\
+    \hline
+    \endfirsthead
+    \hline
+    \rowcolor{blue!20}
+    \textbf{ID} & \textbf{Epic} & \textbf{ID} & \textbf{User Story} & \textbf{Priority} \\
+    \hline
+    \endhead
+    \hline
+    \endfoot
+    \hline
+    \caption{Product Backlog} \label{tab:backlog} \\
+    \endlastfoot
+
+\multirow{5}{*}{1} & \multirow{5}{*}{\textbf{User Management}} 
+& 1.1 & As Administrator, I want to create and manage user accounts. & High \\
+\cline{3-5}
+& & 1.2 & As Administrator, I want to assign roles (Admin, Accountant, Finance Manager). & High \\
+\cline{3-5}
+& & 1.3 & As User, I want to log in securely with email/password. & High \\
+\cline{3-5}
+& & 1.4 & As User, I want to reset my password if forgotten. & High \\
+\cline{3-5}
+& & 1.5 & As User, I want to view my profile information. & Medium \\
+\hline
+
+\multirow{7}{*}{2} & \multirow{7}{*}{\textbf{Document Management}} 
+& 2.1 & As Accountant, I want to upload documents (PDF/images) in batch. & High \\
+\cline{3-5}
+& & 2.2 & As Accountant, I want to view all documents with metadata and filtering. & High \\
+\cline{3-5}
+& & 2.3 & As Accountant, I want to preview documents. & High \\
+\cline{3-5}
+& & 2.4 & As Accountant, I want to delete documents I uploaded. & Medium \\
+\cline{3-5}
+& & 2.5 & As Accountant, I want to share documents with other users. & High \\
+\cline{3-5}
+& & 2.6 & As System, I want to store documents securely in Cloudinary. & High \\
+\cline{3-5}
+& & 2.7 & As System, I want to generate temporary signed URLs for document viewing. & High \\
+\hline
+
+\multirow{5}{*}{3} & \multirow{5}{*}{\textbf{Classification}} 
+& 3.1 & As System, I want to extract text using OCR (Tesseract, EasyOCR). & High \\
+\cline{3-5}
+& & 3.2 & As System, I want to classify documents automatically using AI models. & High \\
+\cline{3-5}
+& & 3.3 & As Accountant, I want to trigger classification when uploading documents. & High \\
+\cline{3-5}
+& & 3.4 & As Accountant, I want to view classification results with confidence scores. & High \\
+\cline{3-5}
+& & 3.5 & As System, I want to extract key financial entities from documents. & High \\
+\hline
+
+\multirow{5}{*}{4} & \multirow{5}{*}{\textbf{Search}} 
+& 4.1 & As Accountant, I want to search documents by keywords. & High \\
+\cline{3-5}
+& & 4.2 & As Accountant, I want semantic search using pgvector. & High \\
+\cline{3-5}
+& & 4.3 & As Accountant, I want to filter by document type, date, and other criteria. & High \\
+\cline{3-5}
+& & 4.4 & As Accountant, I want hybrid search combining keyword and semantic methods. & High \\
+\cline{3-5}
+& & 4.5 & As Accountant, I want advanced search with multiple filters. & Medium \\
+\hline
+
+\multirow{5}{*}{5} & \multirow{5}{*}{\textbf{Balance Sheet}} 
+& 5.1 & As Accountant, I want to select documents for balance sheet generation. & High \\
+\cline{3-5}
+& & 5.2 & As Accountant, I want to define reporting periods (30/90/365 days). & High \\
+\cline{3-5}
+& & 5.3 & As System, I want to aggregate financial data from documents automatically. & High \\
+\cline{3-5}
+& & 5.4 & As Finance Manager, I want to review and approve/reject balance sheets. & High \\
+\cline{3-5}
+& & 5.5 & As Finance Manager, I want to export approved balance sheets as PDF. & High \\
+\hline
+
+\multirow{4}{*}{6} & \multirow{4}{*}{\textbf{Dashboard}} 
+& 6.1 & As Finance Manager, I want to view real-time financial metrics (revenue, expenses, profit). & High \\
+\cline{3-5}
+& & 6.2 & As Finance Manager, I want to view monthly financial charts. & High \\
+\cline{3-5}
+& & 6.3 & As Finance Manager, I want document status overview (pending, approved, rejected). & Medium \\
+\cline{3-5}
+& & 6.4 & As Finance Manager, I want to see recent activity feed. & Low \\
+\hline
+
+\end{longtable}
+
+\section{Application Architecture}
+
+\subsection{Logical Architecture}
+
+The application is organized into three main services communicating over HTTP/JSON:
+
+\begin{itemize}[label=\textbullet]
+  \item \textbf{AI Service (FastAPI/Python)}: OCR/NLP extraction, document classification using multiple ML models (TF-IDF+SVM, BERT, LayoutLM), and financial analysis.
+  \item \textbf{Backend (NestJS/TypeScript)}: Business APIs with JWT authentication, RBAC, document management, and PostgreSQL with TypeORM.
+  \item \textbf{Frontend (React/Vite/TypeScript)}: Modern UI with Tailwind CSS and shadcn/ui components.
+\end{itemize}
+
+Figure \ref{fig:archispring} illustrates the backend logical architecture:
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\columnwidth]{img/arch_backend.png}}
+\caption{Backend logical architecture (NestJS)}
+\label{fig:archispring}
+\end{figure}
+
+Figure \ref{fig:archiang} shows the frontend logical architecture:
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\columnwidth]{img/frontend_arch.png}}
+\caption{Frontend logical architecture (React)\cite{webArticle14}}
+\label{fig:archiang}
+\end{figure}
+
+
+Figure \ref{fig:archiAI} shows the AI service logical architecture:
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\columnwidth]{img/archiLogAI}}
+\caption{AI Service logical architecture (FastAPI)}
+\label{fig:archiAI}
+\end{figure}
+
+\subsection{Physical Architecture}
+
+Figure \ref{fig:archiPhy} shows the 3-tier physical architecture:
+
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\columnwidth]{img/arch_3tier.png}}
+\caption{Physical architecture}
+\label{fig:archiPhy}
+\end{figure}
+
+The application layers:
+\begin{itemize}[label=\textbullet]
+\item \textbf{Presentation}: React/Vite frontend with responsive UI components.
+\item \textbf{REST API}: HTTP/JSON communication with JWT security.
+\item \textbf{Business}: NestJS backend + FastAPI AI service.
+\item \textbf{Data Access}: PostgreSQL with TypeORM and pgvector + Cloudinary storage.
+\end{itemize}
+
+\section{Work Environment}
+
+\subsection{Hardware Environment}
+
+\begin{itemize}[label=\textbullet]
+  \item \textbf{Operating System}: Windows
+  \item \textbf{Memory}: 16 GB RAM minimum recommended for running Docker containers
+  \item \textbf{Storage}: SSD for optimal Docker container performance
+\end{itemize}
+
+\subsection{Software Environment}
+
+\textbf{Project Management:}
+\begin{itemize}[label=\textbullet]
+  \item GitHub (version control, pull requests, CI/CD)
+  \item Jira Software (sprint planning, task tracking)\cite{webArticle5}
+  \item WhatsApp (team communication)
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.25\columnwidth]{img/jira.png}
+\caption{Jira Software logo}
+\label{fig:jira}
+\end{figure}
+
+\textbf{Development Tools:}
+\begin{itemize}[label=\textbullet]
+  \item Visual Studio Code (primary code editor)\cite{Visual_Studio_Code}
+  \item React + Vite + TypeScript (frontend framework)
+  \item NestJS with Node.js 20 (backend framework)
+  \item FastAPI with Python (AI service)\cite{Python}
+  \item Postman (API testing)\cite{webArticle9}
+\end{itemize}
+
+\textbf{Database \& Storage:}
+\begin{itemize}[label=\textbullet]
+  \item PostgreSQL with pgvector extension (semantic search)
+  \item Cloudinary (secure document storage)
+\end{itemize}
+
+\textbf{AI/ML Libraries:}
+\begin{itemize}[label=\textbullet]
+  \item Tesseract OCR and EasyOCR (text extraction)
+  \item Scikit-learn (TF-IDF + SVM baseline models)
+  \item Transformers/Hugging Face (BERT, LayoutLM)
+\end{itemize}
+
+\textbf{Deployment:}
+\begin{itemize}[label=\textbullet]
+  \item Docker \& Docker Compose (containerization)\cite{Docker}
+  \item Nginx (reverse proxy)
+  \item Supervisor (process management)
+\end{itemize}
+
+\textbf{Design Tools:}
+\begin{itemize}[label=\textbullet]
+  \item Draw.io (UML and architecture diagrams)\cite{draw.io}
+\end{itemize}
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+In this chapter, we presented the functional and non-functional requirements, the global use-case diagram, the system component diagram, the SCRUM planning with product backlog, and the application architecture. The next chapter will present the implementation of the first release sprints, focusing on AI model development and training.
